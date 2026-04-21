@@ -1,0 +1,26 @@
+.app-header {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 1100;
+
+	background: #212529; /* dark */
+	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Force la couleur des liens dans le header */
+.app-header .nav-link {
+	color: #fff !important;
+}
+
+/* Optionnel : effet au survol */
+.app-header .nav-link:hover {
+	color: #f8f9fa !important;
+}
+
+/* Optionnel : quand le lien est actif */
+.app-header .nav-link.active {
+	background: #000 !important;
+	color: #fff !important;
+}

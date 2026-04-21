@@ -1,0 +1,164 @@
+<app-header />
+
+<div class="container mt-4">
+	<h2>Mettre à jour un article</h2>
+
+	<!-- ===================================================== -->
+	<!-- MODE 1 : /update => formulaire de saisie de l’ID -->
+	<!-- ===================================================== -->
+	<div *ngIf="!editMode" class="mt-3">
+		<p class="text-muted">
+			Saisis l’ID de l’article à modifier, puis clique sur <strong>Valider</strong>.
+		</p>
+
+		<form [formGroup]="idForm" (ngSubmit)="onValidateId()">
+			<div class="row g-2 align-items-end mb-3">
+				<div class="col-12 col-md-4">
+					<label class="form-label" for="idToEdit">ID à modifier</label>
+					<input
+						id="idToEdit"
+						class="form-control"
+						type="number"
+						min="1"
+						formControlName="id"
+						placeholder="ex: 123"
+					/>
+				</div>
+
+				<div class="col-12 col-md-2 mb-3">
+					<button class="btn btn-dark w-100" type="submit" [disabled]="loading">
+						Valider
+					</button>
+				</div>
+
+				<div class="col-12 col-md-3 mb-3">
+					<a routerLink="/read" class="btn btn-outline-secondary w-100">
+						Retour liste
+					</a>
+				</div>
+			</div>
+		</form>
+
+		<div *ngIf="errorMsg" class="alert alert-danger mt-2">
+			{{errorMsg}} 
+		</div>
+	</div>
+
+	<!-- ===================================================== -->
+	<!-- MODE 2 : /update/:id => formulaire d’édition -->
+	<!-- ===================================================== -->
+	<div *ngIf="editMode">
+		<p class="text-muted mb-3">
+			ID : <strong> {{articleId}} </strong>
+		</p>
+
+		<p *ngIf="loadingRefs" class="mb-2">
+			Chargement des listes (marques/couleurs/types/volumes)...
+		</p>
+		<p *ngIf="loading">Chargement...</p>
+
+		<div *ngIf="errorMsg" class="alert alert-danger">
+			{{errorMsg}} 
+		</div>
+
+		<div *ngIf="successMsg" class="alert alert-success">
+			{{successMsg}} 
+		</div>
+
+		<form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading && !errorMsg">
+			<div class="row g-3">
+				<div class="col-12 col-md-6">
+					<label class="form-label">Nom *</label>
+					<input class="form-control" type="text" formControlName="nomArticle" />
+				</div>
+
+				<div class="col-12 col-md-6">
+					<label class="form-label">Prix achat *</label>
+					<input
+						class="form-control"
+						type="number"
+						formControlName="prixAchat"
+						step="0.01"
+						min="0"
+					/>
+				</div>
+
+				<!-- ✅ Volume en liste déroulante : uniquement ce qui existe -->
+				<div class="col-12 col-md-6">
+					<label class="form-label">Volume (cl)</label>
+					<select class="form-select" formControlName="volume">
+						<option [ngValue]="null">-- Choisir --</option>
+						<option *ngFor="let v of volumes" [ngValue]="v">
+							{{v}} 
+						</option>
+					</select>
+					<div *ngIf="volumes.length === 0" class="form-text text-muted">
+						Aucun volume disponible (API /volumes injoignable ou vide).
+					</div>
+				</div>
+
+				<div class="col-12 col-md-6">
+					<label class="form-label">Titrage (°)</label>
+					<input
+						class="form-control"
+						type="number"
+						formControlName="titrage"
+						step="0.1"
+						min="0"
+					/>
+				</div>
+
+				<div class="col-12 col-md-4">
+					<label class="form-label">Marque *</label>
+					<select class="form-select" formControlName="marqueId">
+						<option [ngValue]="null">-- Choisir --</option>
+						<option *ngFor="let m of marques" [ngValue]="m.id">
+							{{m.nomMarque ?? m.NomMarque}} 
+						</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-md-4">
+					<label class="form-label">Couleur</label>
+					<select class="form-select" formControlName="couleurId">
+						<option [ngValue]="null">-- Aucune --</option>
+						<option *ngFor="let c of couleurs" [ngValue]="c.id">
+							{{c.nomCouleur ?? c.NomCouleur}} 
+						</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-md-4">
+					<label class="form-label">Type</label>
+					<select class="form-select" formControlName="typeId">
+						<option [ngValue]="null">-- Aucun --</option>
+						<option *ngFor="let t of types" [ngValue]="t.id">
+							{{t.nomType ?? t.NomType}} 
+						</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="mt-3 d-flex gap-2">
+				<button type="submit" class="btn btn-dark mb-3" [disabled]="loading">
+					Enregistrer
+				</button>
+
+				<button
+					type="button"
+					class="btn btn-outline-secondary mb-3"
+					(click)="onResetToOriginal()"
+					[disabled]="loading"
+				>
+					Réinitialiser
+				</button>
+
+				<a routerLink="/read" class="btn btn-outline-secondary mb-3">
+					Retour liste
+				</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+<app-footer />

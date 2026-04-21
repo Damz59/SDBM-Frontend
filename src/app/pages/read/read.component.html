@@ -1,0 +1,98 @@
+<!-- Header commun (layout) -->
+<app-header />
+
+<div class="container mt-4">
+	<h2>Articles</h2>
+
+	<!-- ------------------------------------------------------------
+		1) Recherche optionnelle par ID
+		- Émet (articleFound) avec soit un Article, soit null
+		- Si null => on recharge tous les articles (dans onArticleFound)
+	------------------------------------------------------------- -->
+	<app-recherche-by-id
+		(articleFound)="onArticleFound($event)">
+	</app-recherche-by-id>
+
+	<!-- ------------------------------------------------------------
+		2) Filtres (multi-filtres combinables)
+		IMPORTANT : ajout de [availableOptions]
+		=> FiltersComponent doit utiliser ces options pour afficher des dropdowns "dépendants"
+	------------------------------------------------------------- -->
+	<app-filters
+		[availableOptions]="availableOptions"
+
+		(couleurSelected)="onCouleurSelected($event)"
+		(typeSelected)="onTypeSelected($event)"
+		(fabricantSelected)="onFabricantSelected($event)"
+		(marqueSelected)="onMarqueSelected($event)"
+		(volumeSelected)="onVolumeSelected($event)"
+		(paysSelected)="onPaysSelected($event)"
+		(continentSelected)="onContinentSelected($event)"
+		(titrageMinSelected)="onTitrageMinSelected($event)"
+		(titrageMaxSelected)="onTitrageMaxSelected($event)">
+	</app-filters>
+
+	<!-- ------------------------------------------------------------
+		3) Erreur de validation titrage (logique côté ReadComponent)
+	------------------------------------------------------------- -->
+	<div *ngIf="titrageErrorMsg" class="alert alert-warning">
+		{{titrageErrorMsg}} 
+	</div>
+
+	<!-- ------------------------------------------------------------
+		4) Etat chargement / erreur API
+	------------------------------------------------------------- -->
+	<p *ngIf="loading">Chargement...</p>
+
+	<div *ngIf="errorMsg" class="alert alert-danger">
+		{{errorMsg}} 
+	</div>
+
+	<!-- ------------------------------------------------------------
+		5) Tableau : affiché seulement si pas de loading et pas d’erreur
+	------------------------------------------------------------- -->
+	<table class="table table-striped" *ngIf="!loading && !errorMsg">
+
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Nom</th>
+				<th>Couleur</th>
+				<th>Type</th>
+				<th>Titrage</th>
+				<th>Volume</th>
+				<th>Prix achat</th>
+				<th>Fabricant</th>
+				<th>Pays</th>
+			</tr>
+		</thead>
+
+		<tbody>
+			<!-- Cas 1 : des articles -->
+			<tr *ngFor="let a of articles">
+				<td> {{a.id}} </td>
+				<td> {{a.nomArticle}} </td>
+
+				<!-- NB: tu utilises bien idCouleur / idType / idMarque... ici -->
+				<td> {{a.idCouleur?.nomCouleur ?? '-'}} </td>
+				<td> {{a.idType?.nomType ?? '-'}} </td>
+
+				<td> {{a.titrage}} </td>
+				<td> {{a.volume}} </td>
+				<td> {{a.prixAchat}} </td>
+
+				<td> {{a.idMarque?.idFabricant?.nomFabricant ?? '-'}} </td>
+				<td> {{a.idMarque?.idPays?.nomPays ?? '-'}} </td>
+			</tr>
+
+			<!-- Cas 2 : aucun article (mais uniquement quand le tableau est affiché) -->
+			<tr *ngIf="articles.length === 0">
+				<td colspan="9" class="text-center">Aucun article.</td>
+			</tr>
+		</tbody>
+
+	</table>
+</div>
+
+<!-- Footer commun (layout) -->
+<app-footer />

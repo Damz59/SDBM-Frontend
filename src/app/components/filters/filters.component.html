@@ -1,0 +1,228 @@
+<div class="container-fluid p-0">
+	<!--
+		Composant Filtres (FiltersComponent)
+
+		Objectif :
+		- Afficher 9 filtres (Marque, Couleur, Type, Fabricant, Continent, Pays, Volume, Titrage min/max)
+		- Chaque changement émet un événement vers le parent (ReadComponent) via (ngModelChange) -> onXChange()
+
+		Important (cascade de filtres) :
+		- On n’utilise PAS les listes complètes (marques, couleurs, ...)
+		- On utilise les getters *ForSelect (marquesForSelect, couleursForSelect, ...)
+		qui filtrent selon availableOptions (calculé à partir des articles déjà filtrés).
+		=> Résultat : quand tu choisis un filtre, les autres listes se “réduisent” automatiquement.
+	-->
+
+	<!-- ========================================================= -->
+	<!-- Ligne 1 : Marque / Couleur / Type                         -->
+	<!-- ========================================================= -->
+	<div class="row g-3 align-items-end">
+
+		<!-- Marque -->
+		<div class="col-12 col-md-4">
+			<label for="marqueSelect" class="form-label">Marque</label>
+
+			<select
+				id="marqueSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedMarqueId"
+				(ngModelChange)="onMarqueChange($event)"
+				name="marqueSelect"
+			>
+				<!-- null = pas de filtre -->
+				<option [ngValue]="null">-- Toutes --</option>
+
+				<!--
+				marquesForSelect = liste des marques autorisées selon availableOptions
+				[ngValue]="m.id" : on envoie l'ID au TS (pas l'objet complet)
+				-->
+				<option *ngFor="let m of marquesForSelect" [ngValue]="m.id">
+					{{m.nomMarque}} 
+				</option>
+			</select>
+		</div>
+
+		<!-- Couleur -->
+		<div class="col-12 col-md-4">
+			<label for="couleurSelect" class="form-label">Couleur</label>
+
+			<select
+				id="couleurSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedCouleurId"
+				(ngModelChange)="onCouleurChange($event)"
+				name="couleurSelect"
+			>
+				<option [ngValue]="null">-- Toutes --</option>
+
+				<!-- couleursForSelect = couleurs autorisées selon availableOptions -->
+				<option *ngFor="let c of couleursForSelect" [ngValue]="c.id">
+					{{c.nomCouleur}} 
+				</option>
+			</select>
+		</div>
+
+		<!-- Type -->
+		<div class="col-12 col-md-4">
+			<label for="typeSelect" class="form-label">Type</label>
+
+			<select
+				id="typeSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedTypeId"
+				(ngModelChange)="onTypeChange($event)"
+				name="typeSelect"
+			>
+				<option [ngValue]="null">-- Tous --</option>
+
+				<!-- typesForSelect = types autorisés selon availableOptions -->
+				<option *ngFor="let t of typesForSelect" [ngValue]="t.id">
+					{{t.nomType}} 
+				</option>
+			</select>
+		</div>
+
+	</div>
+
+	<!-- ========================================================= -->
+	<!-- Ligne 2 : Fabricant / Continent / Pays                    -->
+	<!-- ========================================================= -->
+	<div class="row g-3 align-items-end mt-1">
+
+		<!-- Fabricant -->
+		<div class="col-12 col-md-4">
+			<label for="fabricantSelect" class="form-label">Fabricant</label>
+
+			<select
+				id="fabricantSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedFabricantId"
+				(ngModelChange)="onFabricantChange($event)"
+				name="fabricantSelect"
+			>
+				<option [ngValue]="null">-- Tous --</option>
+
+				<!-- fabricantsForSelect = fabricants autorisés selon availableOptions -->
+				<option *ngFor="let f of fabricantsForSelect" [ngValue]="f.id">
+					{{f.nomFabricant}} 
+				</option>
+			</select>
+		</div>
+
+		<!-- Continent -->
+		<div class="col-12 col-md-4">
+			<label for="continentSelect" class="form-label">Continent</label>
+
+			<select
+				id="continentSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedContinentId"
+				(ngModelChange)="onContinentChange($event)"
+				name="continentSelect"
+			>
+				<option [ngValue]="null">-- Tous --</option>
+
+				<!-- continentsForSelect = continents autorisés selon availableOptions -->
+				<option *ngFor="let c of continentsForSelect" [ngValue]="c.id">
+					{{c.nomContinent}} 
+				</option>
+			</select>
+		</div>
+
+		<!-- Pays -->
+		<div class="col-12 col-md-4">
+			<label for="paysSelect" class="form-label">Pays</label>
+
+			<select
+				id="paysSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedPaysId"
+				(ngModelChange)="onPaysChange($event)"
+				name="paysSelect"
+			>
+				<option [ngValue]="null">-- Tous --</option>
+
+				<!--
+					paysForSelect = liste finale affichée.
+					Elle doit déjà respecter :
+					- la logique Continent -> Pays (si tu l’as gardée côté TS)
+					- ET availableOptions (cascade de filtres)
+				-->
+				<option *ngFor="let p of paysForSelect" [ngValue]="p.id">
+					{{p.nom}} 
+				</option>
+			</select>
+		</div>
+
+	</div>
+
+	<!-- ========================================================= -->
+	<!-- Ligne 3 : Volume / Titrage min / Titrage max              -->
+	<!-- ========================================================= -->
+	<div class="row g-3 align-items-end mt-1">
+
+		<!-- Volume -->
+		<div class="col-12 col-md-4">
+			<label for="volumeSelect" class="form-label">Volume (cl)</label>
+
+			<select
+				id="volumeSelect"
+				class="form-select"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedVolume"
+				(ngModelChange)="onVolumeChange($event)"
+				name="volumeSelect"
+			>
+				<option [ngValue]="null">Tous</option>
+
+				<!-- volumesForSelect = volumes autorisés selon availableOptions -->
+				<option *ngFor="let v of volumesForSelect" [ngValue]="v">
+					{{v}} 
+				</option>
+			</select>
+		</div>
+
+		<!-- Titrage min -->
+		<div class="col-12 col-md-4">
+			<label for="titrageMinInput" class="form-label">Titrage min (°)</label>
+
+			<input
+				id="titrageMinInput"
+				type="number"
+				class="form-control"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedTitrageMin"
+				(ngModelChange)="onTitrageMinChange($event)"
+				name="titrageMinInput"
+				step="0.1"
+				min="0"
+				placeholder="ex: 6.5"
+			/>
+		</div>
+
+		<!-- Titrage max -->
+		<div class="col-12 col-md-4">
+			<label for="titrageMaxInput" class="form-label">Titrage max (°)</label>
+
+			<input
+				id="titrageMaxInput"
+				type="number"
+				class="form-control"
+				[disabled]="!enabled"
+				[(ngModel)]="selectedTitrageMax"
+				(ngModelChange)="onTitrageMaxChange($event)"
+				name="titrageMaxInput"
+				step="0.1"
+				min="0"
+				placeholder="ex: 9"
+			/>
+		</div>
+
+	</div>
+</div>

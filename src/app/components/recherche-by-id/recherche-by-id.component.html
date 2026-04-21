@@ -1,0 +1,35 @@
+<div class="formulaire row mb-3 align-items-center">
+	<div class="col-md-4 text-center">
+		<label for="champsId" class="form-label mb-0">Saisir ID Article ?</label>
+	</div>
+
+	<div class="col-md-4">
+		<input
+			type="text"
+			inputmode="numeric"
+			pattern="[0-9]*"
+			class="form-control"
+			id="champsId"
+			[formControl]="idChamps"
+			placeholder="ex: 567"
+		/>
+	</div>
+
+	<div class="col-md-2">
+		<button type="button" (click)="recupererId()" class="btn btn-dark w-100">
+			Valider
+		</button>
+	</div>
+
+	<div class="col-md-2">
+		<button type="button" (click)="afficherTout()" class="btn btn-outline-secondary w-100">
+			Tout afficher
+		</button>
+	</div>
+</div>
+
+<p *ngIf="loading">Recherche...</p>
+
+<div *ngIf="errorMsg" class="alert alert-danger">
+	{{errorMsg}} 
+</div>

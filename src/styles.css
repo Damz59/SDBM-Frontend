@@ -1,0 +1,39 @@
+/* You can add global styles to this file, and also import other style files */
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+:root {
+	--header-height: 80px; /* ajuste si besoin */
+	--footer-height: 40px; /* ajuste si besoin */
+
+	/* marge grise gauche/droite */
+	--side-gap: 24px; /* ajuste si besoin (ex: 16px / 32px) */
+}
+
+/* Fond gris + espace pour header/footer fixes + marges latérales grises */
+body {
+	margin: 0;
+	padding-top: var(--header-height);
+	padding-bottom: var(--footer-height);
+
+	/* marges grises à gauche/droite */
+	padding-left: var(--side-gap);
+	padding-right: var(--side-gap);
+
+	background: #d0d0d0; /* gris plus foncé */
+}
+
+/* Le container devient "plein largeur" (dans la zone disponible) */
+.container {
+	max-width: none !important; /* enlève la limite Bootstrap */
+	width: 100%;
+
+	/* zone blanche centrale */
+	background: #fff;
+}
+
+/* (optionnel) marge latérale plus grande sur grands écrans */
+@media (min-width: 992px) {
+	:root {
+		--side-gap: 48px;
+	}
+}
